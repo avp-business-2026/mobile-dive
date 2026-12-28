@@ -1,0 +1,5 @@
+// Free Apple ID / personal-team signing. Selected by FLIGHT_FREE_SIGNING=1
+// or by pointing the generated project at this file.
+// Personal teams cannot provision Network Extensions, so this build omits
+// the packet-tunnel extension and uses an external loopback VPN instead.
+DIVE_FREE_SIGNING_CONDITION = DIVE_FREE_SIGNING

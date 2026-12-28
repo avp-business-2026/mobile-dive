@@ -6,6 +6,7 @@ import Foundation
 ///
 /// iOS runs one VPN at a time, so starting ours replaces the owner's. When a
 /// VPN they already run returns 10.7.0.1 to this phone, use it as it is.
+/// A free-signing build never starts its own tunnel: it requires that loopback.
 @MainActor final class RecoveryTunnel {
     static let providerID=(Bundle.main.bundleIdentifier ?? "io.github.pallavag.skydive.live")+".route"
     private var session:NETunnelProviderSession?
@@ -34,11 +35,47 @@ import Foundation
     /// switch profiles until both samples are available.
     private var loopback: Task<Bool,Never>?
     func checkExistingRoute() {
-        guard loopback == nil, LoopbackProbe.hasVPN() else {return}
+        guard loopback == nil else {return}
+        #if DIVE_FREE_SIGNING
+        // LocalDevVPN and similar helpers often use 10.7.0.2, which hasVPN()
+        // treats as this app's own tunnel. Probe the address itself.
         loopback=Task {await LoopbackProbe.returns()}
+        #else
+        guard LoopbackProbe.hasVPN() else {return}
+        loopback=Task {await LoopbackProbe.returns()}
+        #endif
     }
 
     func start(service:UInt16=FlightPort.usual,launch:Launch = .app) async throws {
+        #if DIVE_FREE_SIGNING
+        _ = service
+        _ = launch
+        try await startLoopback()
+        #else
+        try await startBundledRoute(service:service,launch:launch)
+        #endif
+    }
+
+    #if DIVE_FREE_SIGNING
+    /// Prove that 10.7.0.1 comes back to this phone, then use that route.
+    /// Never create a packet-tunnel profile: a free personal team cannot sign one.
+    private func startLoopback() async throws {
+        if let prior=session {
+            guard await Self.settle(prior) else {throw FlightFault.vpnStop}
+            session=nil
+        }
+        shared=false
+        displaced=false
+        let returns:Bool
+        if let loopback {returns=await loopback.value}
+        else {returns=await LoopbackProbe.returns()}
+        self.loopback=nil
+        try Task.checkCancellation()
+        guard returns else {throw FlightFault.vpnPermission}
+        shared=true
+    }
+    #else
+    private func startBundledRoute(service:UInt16,launch:Launch) async throws {
         // A previous stop may have completed while iOS had us suspended.
         // Never replace a live session or disturb a different provider.
         if let prior=session {
@@ -136,6 +173,7 @@ import Foundation
         try Task.checkCancellation()
         throw FlightFault.vpnStart.traced(await Self.reason(connection))
     }
+    #endif
     /// Apple's error domain and number, never its text.
     nonisolated private static func describe(_ error:Error)->String {
         let e=error as NSError
@@ -159,12 +197,16 @@ import Foundation
         return true
     }
     func remove() async throws {
+        #if DIVE_FREE_SIGNING
+        return
+        #else
         guard let current=try await Self.existing() else {return}
         if !Self.idle(current.connection) {
             current.connection.stopVPNTunnel()
             guard await Self.settle(current.connection) else {throw FlightFault.vpnStop}
         }
         try await current.removeFromPreferences()
+        #endif
     }
 }
 

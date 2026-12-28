@@ -1,6 +1,6 @@
 # Development
 
-Use Xcode 27.3 with its iOS SDK, XcodeGen, Rust 1.95.0, Python 3 and a signing team supporting Network Extensions for the app and the route. For a first build on macOS from the repository root, run
+Use Xcode 27.3 with its iOS SDK, XcodeGen, Rust 1.95.0, Python 3 and a signing team supporting Network Extensions for the app and the route. A free Apple ID personal team cannot sign that route; use [free signing](FREE_SIGNING.md) instead. For a first paid-team build on macOS from the repository root, run
 
 ```sh
 rustup toolchain install 1.95.0
@@ -10,6 +10,8 @@ open build/TestFlight/src/MobileDive.xcodeproj
 ```
 
 The script checks the WebRTC 159 binary download against SHA-256, stages the vendored Rust sources with the pinned lockfile and generates a physical iPhone project. Later builds use the local crate cache. Edit iOS sources, then rerun preparation. Generated files are disposable. Internal Flight type names and existing storage keys remain for compatibility.
+
+For a free personal team, set `FLIGHT_FREE_SIGNING=1` before preparation. That writes `Config/Active.xcconfig` from `iOS/Config/FreeSigning.xcconfig`, drops the packet-tunnel extension and leaves the paid project unchanged when the flag is off.
 
 For an independent fork change the three identifiers in iOS/project.yml and the matching provider in iOS/App/RecoveryTunnel.swift. Adjust the archive assertions and tests. Use your own signing team. Do not share signing keys, tokens or pairing material.
 

@@ -22,6 +22,13 @@ if [[ ! -d "$apple" ]]; then
 fi
 rsync -a --delete --exclude .git --exclude .build --exclude .swiftpm --exclude /python --exclude /models --exclude /skills "$apple/" "$src/CoreAIModels/"
 cp iOS/{project.yml,Flight.entitlements} "$src/"
+mkdir -p "$src/Config"
+if [[ "${FLIGHT_FREE_SIGNING:-0}" == 1 ]]; then
+    cp iOS/Config/FreeSigning.xcconfig "$src/Config/Active.xcconfig"
+    python3 "$repo/Tools/free-project.py" "$src/project.yml"
+else
+    cp iOS/Config/Signing.xcconfig "$src/Config/Active.xcconfig"
+fi
 ln -sfn "$repo/build/SDK/WebRTC.xcframework" "$src/WebRTC.xcframework"
 rsync -a --delete "$vendor/" "$d/engine/"
 cd "$d/engine/RoamRun/RoamRunDevice"

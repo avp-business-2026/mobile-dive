@@ -71,8 +71,10 @@ struct SettingsPage: View {
             FlightSection(title: "About") {
                 Outside(title: "Privacy", icon: "hand.raised", link: URL(string: "https://skydiveios.com/privacy")!)
                 Outside(title: "GitHub", icon: "chevron.left.forwardslash.chevron.right", link: URL(string: "https://github.com/PallavAg/mobile-dive")!)
+                #if !DIVE_FREE_SIGNING
                 Outside(title: "@pallavmac on X", icon: "at", link: Maker.x)
                 Outside(title: "Buy me a coffee", icon: "cup.and.saucer", link: Maker.coffee)
+                #endif
             }
             if signedIn, brain != .phone {
                 FlightSection {
@@ -113,28 +115,32 @@ struct ConnectionPage: View {
     let paired: Bool
     let go: (SettingsStep) -> Void
     @State private var removing = false
+    #if !DIVE_FREE_SIGNING
     @AppStorage(ControlVPN.key) private var switchVPN = ControlVPN.defaultValue
+    #endif
     var body: some View {
         ChoicePage(title: "Connection") {
-            FlightSection(footer: paired ? "Checks use a local VPN, which may disconnect yours." : nil) {
+            FlightSection(footer: paired ? Self.connectionNote : nil) {
                 if paired {
                     step("Check connection", "checkmark.circle", id: "check", .check)
                     step("Test one tap", "hand.tap", id: "test", .test)
                 }
                 step("Setup guide", "list.number", id: "guide", .guide)
             }
+            #if !DIVE_FREE_SIGNING
             FlightSection(footer: "For calls that start outside the app. Off, they fail while another VPN is on.") {
                 Switch(title: "Replace another VPN", icon: "network", on: $switchVPN)
             }
+            #endif
             if paired {
                 FlightSection(footer: "Pair again if iOS stops accepting this iPhone.") {
                     step("Pair again", "link", id: "settings.repair", .pair)
                     Button { removing = true } label: { FlightRow(title: "Remove pairing", icon: "trash").foregroundStyle(FlightPalette.stop) }
                         .buttonStyle(RowButton()).accessibilityIdentifier("flight.forget")
-                        .confirmationDialog("Remove the pairing and local VPN?", isPresented: $removing, titleVisibility: .visible) {
+                        .confirmationDialog(Self.forgetTitle, isPresented: $removing, titleVisibility: .visible) {
                             Button("Remove pairing", role: .destructive) { go(.forget) }
                         } message: {
-                            Text("Skydive can’t control this iPhone until you pair again.")
+                            Text(Self.forgetNote)
                         }
                 }
             }
@@ -143,6 +149,27 @@ struct ConnectionPage: View {
     private func step(_ title: LocalizedStringKey, _ icon: String, id: String, _ step: SettingsStep) -> some View {
         Button { go(step) } label: { FlightRow(title: title, icon: icon) { RowArrow() } }
             .buttonStyle(RowButton()).accessibilityIdentifier("flight." + id)
+    }
+    private static var connectionNote: LocalizedStringKey {
+        #if DIVE_FREE_SIGNING
+        "Checks use the loopback VPN that returns 10.7.0.1 to this iPhone."
+        #else
+        "Checks use a local VPN, which may disconnect yours."
+        #endif
+    }
+    private static var forgetTitle: String {
+        #if DIVE_FREE_SIGNING
+        "Remove the pairing?"
+        #else
+        "Remove the pairing and local VPN?"
+        #endif
+    }
+    private static var forgetNote: String {
+        #if DIVE_FREE_SIGNING
+        "Skydive can’t control this iPhone until you pair again. The loopback VPN stays in its own app."
+        #else
+        "Skydive can’t control this iPhone until you pair again."
+        #endif
     }
 }
 

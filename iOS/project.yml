@@ -28,7 +28,7 @@ targets:
       base:
         TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pallavag.skydive.live
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIVE_FLIGHT"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIVE_FLIGHT $(DIVE_FREE_SIGNING_CONDITION)"
         SWIFT_OBJC_BRIDGING_HEADER: App/Bridge.h
         LIBRARY_SEARCH_PATHS: "$(inherited) $(SRCROOT)"
         # Apple's model package names functions that early betas of iOS 27 lack. The app never calls them, so it still opens there.
@@ -54,6 +54,9 @@ targets:
         keychain-access-groups:
           - "$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)"
           - "$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER).Controls"
+    configFiles:
+      Debug: Config/Active.xcconfig
+      Release: Config/Active.xcconfig
     info:
       path: Info.plist
       properties:
@@ -108,9 +111,12 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pallavag.skydive.live.route
         CODE_SIGN_ENTITLEMENTS: Flight.entitlements
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIVE_FLIGHT"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIVE_FLIGHT $(DIVE_FREE_SIGNING_CONDITION)"
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+    configFiles:
+      Debug: Config/Active.xcconfig
+      Release: Config/Active.xcconfig
     dependencies:
       - sdk: NetworkExtension.framework
   DiveControls:
@@ -134,6 +140,9 @@ targets:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIVE_CONTROL_EXTENSION"
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+    configFiles:
+      Debug: Config/Active.xcconfig
+      Release: Config/Active.xcconfig
     dependencies:
       - sdk: Security.framework
       - sdk: WidgetKit.framework

@@ -54,7 +54,7 @@ struct FlightGuide: View {
                 let online = model.todoNow == model.todo.count - 1
                 return Page(title: online ? "Go back online" : "Go offline for a moment", words: online ? "" : "iOS can’t open its controls on cellular alone.", steps: model.todo, now: model.todoNow)
             }
-            return Page(title: "Checking your iPhone", words: "If iOS asks to add a VPN, tap Allow and enter your passcode.", note: model.status)
+            return Page(title: "Checking your iPhone", words: Self.vpnPrompt, note: model.status)
         }
         if fresh {
             return Page(title: device.title.isEmpty ? "Your iPhone,\nby voice" : device.title,
@@ -75,8 +75,8 @@ struct FlightGuide: View {
                     note: "Independent app. Sign-in may say Codex.")
         }
         return Page(title: "Check your iPhone", words: "Make sure Skydive can tap and type here.",
-            steps: ["Tap **Check connection**.", "If iOS asks to add a VPN, tap **Allow** and enter your passcode.", "Keep Mobile Dive open until it’s done."],
-            note: "The local VPN may disconnect yours. Setup may download 20.5 MB and send device details to Apple.")
+            steps: Self.checkSteps,
+            note: Self.checkNote)
     }
 
     /// Everything about getting the AI on this iPhone, on the page itself.
@@ -92,6 +92,27 @@ struct FlightGuide: View {
         }
     }
     private var fetching: Bool { verified && model.brain == .phone && !model.signedIn }
+    private static var vpnPrompt: String {
+        #if DIVE_FREE_SIGNING
+        "Connect the loopback VPN first. It has to return 10.7.0.1 to this iPhone."
+        #else
+        "If iOS asks to add a VPN, tap Allow and enter your passcode."
+        #endif
+    }
+    private static var checkSteps: [String] {
+        #if DIVE_FREE_SIGNING
+        ["Connect the loopback VPN.", "Tap **Check connection**.", "Keep Mobile Dive open until it’s done."]
+        #else
+        ["Tap **Check connection**.", "If iOS asks to add a VPN, tap **Allow** and enter your passcode.", "Keep Mobile Dive open until it’s done."]
+        #endif
+    }
+    private static var checkNote: String {
+        #if DIVE_FREE_SIGNING
+        "The helper VPN stays on. Setup may download 20.5 MB and send device details to Apple."
+        #else
+        "The local VPN may disconnect yours. Setup may download 20.5 MB and send device details to Apple."
+        #endif
+    }
 
     var body: some View {
         let page = page

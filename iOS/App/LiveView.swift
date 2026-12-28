@@ -114,7 +114,9 @@ struct LiveView: View {
                             completedSetup = true
                         }, test: { showTest = true }, router: { sheet = .router }, more: { sheet = .options })
                 } else {
+                    #if !DIVE_FREE_SIGNING
                     if idle, !interrupted { MakerPills().padding(.horizontal, 22).padding(.top, 8) }
+                    #endif
                     // Without the room, the same page scrolls.
                     ViewThatFits(in: .vertical) {
                         stage(airy: true)
