@@ -43,7 +43,11 @@ import Foundation
         try host.check()
         finding.localNetworkDenied=hints.denied
         finding.developerMode=DeveloperMode.enabled()
+        #if DIVE_FREE_SIGNING
+        path.fact("Route",route.shared ? "loopback VPN":"none")
+        #else
         path.fact("Route",route.shared ? "your VPN":"Mobile Dive Local")
+        #endif
         if route.displaced {path.fact("Other VPN","was connected")}
         path.fact("Developer Mode",finding.developerMode.map{$0 ? "on":"off"} ?? "not reported")
         path.fact("Pairing service",hints.denied ? "Local Network is off" :

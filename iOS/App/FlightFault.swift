@@ -65,6 +65,32 @@ extension FlightFault {
                 "Tap **Pair again**. If it still fails, restart your iPhone."], fix: .pair)
 
     // MARK: 20–29 Local VPN
+    #if DIVE_FREE_SIGNING
+    static let vpnPermission = Self(code: 20, title: "Turn on the loopback VPN",
+        message: "This build can’t add its own VPN. A helper app has to return 10.7.0.1 to this iPhone.",
+        steps: ["Open the loopback VPN app and connect it.",
+                "Leave other VPNs off. iOS runs one VPN at a time.",
+                "Come back and tap **Try again**."])
+    static let vpnStart = Self(code: 21, title: "The loopback VPN isn’t ready",
+        message: "10.7.0.1 didn’t return to this iPhone. The helper VPN is off, or another VPN is holding the connection.",
+        steps: ["Connect the loopback VPN and confirm the VPN icon is showing.",
+                "Disconnect other VPNs and turn off **Connect On Demand**.",
+                "Tap **Try again**."])
+    /// The same without any network, where another VPN is hardly the reason.
+    static let vpnOffline = Self(code: 21, title: "The loopback VPN isn’t ready",
+        message: "This iPhone is offline, and 10.7.0.1 didn’t return here.",
+        steps: ["Join a Wi-Fi network. It doesn’t need internet access.",
+                "Connect the loopback VPN, then tap **Try again**."])
+    static let vpnLost = Self(code: 22, title: "The loopback VPN stopped",
+        message: "The helper VPN turned off, usually because another VPN reconnected.",
+        steps: ["Connect the loopback VPN again.",
+                "Turn off **Connect On Demand** on any other VPN.",
+                "Tap **Try again**."])
+    static let vpnStop = Self(code: 23, title: "Turn off the loopback VPN",
+        message: "Mobile Dive doesn’t control the helper VPN. Turn it off in that app if you want it gone.",
+        steps: ["Open the loopback VPN app and disconnect it.",
+                "Come back and try again."])
+    #else
     static let vpnPermission = Self(code: 20, title: "Allow the local VPN",
         message: "Mobile Dive Local only connects this iPhone to itself. iOS needs your OK to add it.",
         steps: ["Tap **Try again**, then **Allow**, and enter your passcode.",
@@ -88,6 +114,7 @@ extension FlightFault {
         steps: ["Open **Settings › General › VPN & Device Management › VPN**.",
                 "Turn off **Mobile Dive Local**.",
                 "Come back and try again."])
+    #endif
 
     // MARK: 30–39 Opening controls
     static let cellular = Self(code: 30, title: "Start once without cellular",
@@ -106,11 +133,19 @@ extension FlightFault {
         steps: ["Join a Wi-Fi network. It doesn’t need internet access, and another phone’s hotspot works.",
                 "Tap **Try again**.",
                 "Still stuck? Restart your iPhone, unlock it and try again."])
+    #if DIVE_FREE_SIGNING
+    static let notFoundThroughVPN = Self(code: 31, title: "Turn off your other VPN",
+        message: "Mobile Dive went through your VPN and didn’t find iOS’s control service there.",
+        steps: ["Turn it off in its own app, and **Connect On Demand** too.",
+                "Connect the loopback VPN, then tap **Try again**.",
+                "Still stuck? Restart your iPhone, unlock it and try again."])
+    #else
     static let notFoundThroughVPN = Self(code: 31, title: "Turn off your other VPN",
         message: "Mobile Dive went through your VPN and didn’t find iOS’s control service there.",
         steps: ["Turn it off in its own app, and **Connect On Demand** too.",
                 "Tap **Try again**. Mobile Dive then uses its own local VPN.",
                 "Still stuck? Restart your iPhone, unlock it and try again."])
+    #endif
     static let notFoundAfterRestart = Self(code: 31, title: "Reset Developer Mode",
         message: "The restart didn’t bring back the iOS service that lets Mobile Dive tap and type.",
         steps: ["Turn it off in **Settings › Privacy & Security › Developer Mode**. Your iPhone restarts.",

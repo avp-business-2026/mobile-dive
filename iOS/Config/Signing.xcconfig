@@ -1,0 +1,3 @@
+// Default paid signing. The bundled packet tunnel stays in the project.
+// FLIGHT_FREE_SIGNING is unset, so DIVE_FREE_SIGNING_CONDITION stays empty.
+DIVE_FREE_SIGNING_CONDITION =

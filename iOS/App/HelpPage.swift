@@ -28,8 +28,7 @@ struct Topic: Identifiable {
     static let setup = [
         Topic(question: "Where is Developer Mode?", title: "Approve Mobile Dive", id: "approve", words: "In Mobile Dive, tap Pair this iPhone. Then:", steps: Pairing.steps),
         Topic(question: "Can I keep my VPN on?", title: "Your own VPN", id: "vpn",
-            words: "iOS runs one VPN at a time, so a call pauses yours. Turn it back on afterward if it stays off.",
-            note: "Clash, sing-box and Surge can share theirs instead. Fix a problem has the setting."),
+            words: Topic.vpnWords, note: Topic.vpnNote),
         Topic(question: "Does it work on cellular?", title: "Starting on cellular", id: "cellular",
             words: "Yes, once a call has started. iOS only opens its controls on Wi-Fi or offline, so when Mobile Dive asks:",
             steps: ["Turn on **Airplane Mode**.", "Wait for Mobile Dive to connect.", "Turn it **off** again."]),
@@ -39,6 +38,21 @@ struct Topic: Identifiable {
         Topic(question: "What gets downloaded?", title: "Downloads", id: "download",
             words: "Up to two things, once each: Apple’s control files (20.5 MB) if your iPhone needs them, and the voice for spoken replies (28 MB) if you turn that on."),
     ]
+
+    static var vpnWords: String {
+        #if DIVE_FREE_SIGNING
+        "This build uses a loopback VPN that returns 10.7.0.1 to this iPhone. iOS runs one VPN at a time."
+        #else
+        "iOS runs one VPN at a time, so a call pauses yours. Turn it back on afterward if it stays off."
+        #endif
+    }
+    static var vpnNote: String {
+        #if DIVE_FREE_SIGNING
+        "Connect LocalDevVPN, or another helper that returns 10.7.0.1, before Check connection."
+        #else
+        "Clash, sing-box and Surge can share theirs instead. Fix a problem has the setting."
+        #endif
+    }
 }
 
 struct TopicPage: View {

@@ -4,7 +4,9 @@ import SwiftUI
     @StateObject private var check = ControlHost.setup
     @StateObject private var live = ControlHost.live
     init() {
+        #if !DIVE_FREE_SIGNING
         CrashNotes.shared.listen()
+        #endif
         MindLog.woke()
     }
     @ViewBuilder private var root: some View {
@@ -113,7 +115,7 @@ struct FlightView: View {
                     }
                     .frame(maxWidth: 480)
                     if fault == nil, !model.busy, !model.pairing {
-                        Text(model.paired ? "Uses a local VPN, which may disconnect yours." : "The pairing stays on this iPhone.")
+                        Text(model.paired ? Self.vpnNote : "The pairing stays on this iPhone.")
                             .font(.footnote).foregroundStyle(FlightPalette.detail).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -134,5 +136,12 @@ struct FlightView: View {
             NotificationCenter.default.publisher(
                 for: UIApplication.protectedDataWillBecomeUnavailableNotification)
         ) { _ in model.stop() }
+    }
+    private static var vpnNote: String {
+        #if DIVE_FREE_SIGNING
+        "Uses the loopback VPN, which returns 10.7.0.1 to this iPhone."
+        #else
+        "Uses a local VPN, which may disconnect yours."
+        #endif
     }
 }
